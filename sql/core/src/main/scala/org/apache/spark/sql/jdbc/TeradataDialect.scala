@@ -72,7 +72,7 @@ private case class TeradataDialect() extends JdbcDialect with NoLegacyJDBCError 
   override def getTruncateQuery(
       table: String,
       cascade: Option[Boolean] = isCascadingTruncateTable()): String = {
-    s"DELETE FROM $table ALL"
+    s"DELETE FROM ${quoteIdentifier(table)} ALL"
   }
 
   // See https://docs.teradata.com/reader/scPHvjfglIlB8F70YliLAw/wysTNUMsP~0aGzksLCl1kg

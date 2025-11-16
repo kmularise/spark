@@ -186,8 +186,8 @@ private case class PostgresDialect()
       table: String,
       cascade: Option[Boolean] = isCascadingTruncateTable()): String = {
     cascade match {
-      case Some(true) => s"TRUNCATE TABLE ONLY $table CASCADE"
-      case _ => s"TRUNCATE TABLE ONLY $table"
+      case Some(true) => s"TRUNCATE TABLE ONLY ${quoteIdentifier(table)} CASCADE"
+      case _ => s"TRUNCATE TABLE ONLY ${quoteIdentifier(table)}"
     }
   }
 

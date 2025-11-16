@@ -133,7 +133,7 @@ private case class DB2Dialect() extends JdbcDialect with SQLConfHelper with NoLe
   override def getTruncateQuery(
       table: String,
       cascade: Option[Boolean] = isCascadingTruncateTable()): String = {
-    s"TRUNCATE TABLE $table IMMEDIATE"
+    s"TRUNCATE TABLE ${quoteIdentifier(table)} IMMEDIATE"
   }
 
   // scalastyle:off line.size.limit
@@ -151,7 +151,7 @@ private case class DB2Dialect() extends JdbcDialect with SQLConfHelper with NoLe
       tableName: String,
       columnName: String,
       newDataType: String): String =
-    s"ALTER TABLE $tableName ALTER COLUMN ${quoteIdentifier(columnName)}" +
+    s"ALTER TABLE ${quoteIdentifier(tableName)} ALTER COLUMN ${quoteIdentifier(columnName)}" +
       s" SET DATA TYPE $newDataType"
 
   // scalastyle:off line.size.limit

@@ -265,7 +265,7 @@ abstract class JdbcDialect extends Serializable with Logging {
       strSchema: String,
       options: JdbcOptionsInWrite): Unit = {
     val createTableOptions = options.createTableOptions
-    statement.executeUpdate(s"CREATE TABLE $tableName ($strSchema) $createTableOptions")
+    statement.executeUpdate(s"CREATE TABLE ${quoteIdentifier(tableName)} ($strSchema) $createTableOptions")
   }
 
   /**
@@ -283,7 +283,7 @@ abstract class JdbcDialect extends Serializable with Logging {
       fields: Array[StructField]): String = {
     val placeholders = fields.map(_ => "?").mkString(",")
     val columns = fields.map(x => quoteIdentifier(x.name)).mkString(",")
-    s"INSERT INTO $table ($columns) VALUES ($placeholders)"
+    s"INSERT INTO ${quoteIdentifier(table)} ($columns) VALUES ($placeholders)"
   }
 
   /**
@@ -293,7 +293,7 @@ abstract class JdbcDialect extends Serializable with Logging {
    * @return The SQL query to use for checking the table.
    */
   def getTableExistsQuery(table: String): String = {
-    s"SELECT 1 FROM $table WHERE 1=0"
+    s"SELECT 1 FROM ${quoteIdentifier(table)} WHERE 1=0"
   }
 
   /**
@@ -306,7 +306,7 @@ abstract class JdbcDialect extends Serializable with Logging {
    */
   @Since("2.1.0")
   def getSchemaQuery(table: String): String = {
-    s"SELECT * FROM $table WHERE 1=0"
+    s"SELECT * FROM ${quoteIdentifier(table)} WHERE 1=0"
   }
 
   /**
@@ -333,7 +333,7 @@ abstract class JdbcDialect extends Serializable with Logging {
   def getTruncateQuery(
     table: String,
     cascade: Option[Boolean] = isCascadingTruncateTable()): String = {
-      s"TRUNCATE TABLE $table"
+      s"TRUNCATE TABLE ${quoteIdentifier(table)}"
   }
 
   /**
@@ -656,35 +656,35 @@ abstract class JdbcDialect extends Serializable with Logging {
   }
 
   def getAddColumnQuery(tableName: String, columnName: String, dataType: String): String =
-    s"ALTER TABLE $tableName ADD COLUMN ${quoteIdentifier(columnName)} $dataType"
+    s"ALTER TABLE ${quoteIdentifier(tableName)} ADD COLUMN ${quoteIdentifier(columnName)} $dataType"
 
   def getRenameColumnQuery(
       tableName: String,
       columnName: String,
       newName: String,
       dbMajorVersion: Int): String =
-    s"ALTER TABLE $tableName RENAME COLUMN ${quoteIdentifier(columnName)} TO" +
+    s"ALTER TABLE ${quoteIdentifier(tableName)} RENAME COLUMN ${quoteIdentifier(columnName)} TO" +
       s" ${quoteIdentifier(newName)}"
 
   def getDeleteColumnQuery(tableName: String, columnName: String): String =
-    s"ALTER TABLE $tableName DROP COLUMN ${quoteIdentifier(columnName)}"
+    s"ALTER TABLE ${quoteIdentifier(tableName)} DROP COLUMN ${quoteIdentifier(columnName)}"
 
   def getUpdateColumnTypeQuery(
       tableName: String,
       columnName: String,
       newDataType: String): String =
-    s"ALTER TABLE $tableName ALTER COLUMN ${quoteIdentifier(columnName)} $newDataType"
+    s"ALTER TABLE ${quoteIdentifier(tableName)} ALTER COLUMN ${quoteIdentifier(columnName)} $newDataType"
 
   def getUpdateColumnNullabilityQuery(
       tableName: String,
       columnName: String,
       isNullable: Boolean): String = {
     val nullable = if (isNullable) "NULL" else "NOT NULL"
-    s"ALTER TABLE $tableName ALTER COLUMN ${quoteIdentifier(columnName)} SET $nullable"
+    s"ALTER TABLE ${quoteIdentifier(tableName)} ALTER COLUMN ${quoteIdentifier(columnName)} SET $nullable"
   }
 
   def getTableCommentQuery(table: String, comment: String): String = {
-    s"COMMENT ON TABLE $table IS '$comment'"
+    s"COMMENT ON TABLE ${quoteIdentifier(table)} IS '${escapeSql(comment)}'"
   }
 
   def getSchemaCommentQuery(schema: String, comment: String): String = {
@@ -711,7 +711,7 @@ abstract class JdbcDialect extends Serializable with Logging {
    */
   @Since("4.0.0")
   def dropTable(table: String): String = {
-    s"DROP TABLE $table"
+    s"DROP TABLE ${quoteIdentifier(table)}"
   }
 
   /**
